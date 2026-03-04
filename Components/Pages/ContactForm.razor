@@ -1,0 +1,61 @@
+@inject IContactRepository Repo
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Add a New Contact</h5>
+
+        <EditForm Model="newContact" OnValidSubmit="HandleSubmit" FormName="createContact">
+            <DataAnnotationsValidator />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <InputText class="form-control" @bind-Value="newContact.Name" />
+                        <ValidationMessage For="() => newContact.Name" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <InputText class="form-control" @bind-Value="newContact.Email" />
+                        <ValidationMessage For="() => newContact.Email" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <InputText class="form-control" @bind-Value="newContact.Phone" />
+                        <ValidationMessage For="() => newContact.Phone" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <InputSelect class="form-control" @bind-Value="newContact.Category">
+                            <option value="">-- Select a category --</option>
+                            @foreach (var cat in Contact.GetCategories())
+                            {
+                                <option value="@cat">@cat</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => newContact.Category" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <InputTextArea class="form-control" rows="3" @bind-Value="newContact.Notes" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnContactAdded { get; set; }
+
+    private Contact newContact = new();
+
+    private async Task HandleSubmit()
+    {
+        Repo.Add(newContact);
+        newContact = new Contact();
+        await OnContactAdded.InvokeAsync();
+    }
+}

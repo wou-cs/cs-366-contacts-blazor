@@ -1,0 +1,104 @@
+@page "/"
+@inject IContactRepository Repo
+
+<h1>Contacts</h1>
+
+<p>
+    <button class="btn btn-primary" @onclick="ToggleForm">
+        @(showForm ? "Cancel" : "Add New Contact")
+    </button>
+</p>
+
+@if (showForm)
+{
+    <ContactForm OnContactAdded="HandleContactAdded" />
+}
+
+@if (confirmDeleteId.HasValue)
+{
+    var contact = Repo.GetById(confirmDeleteId.Value);
+    if (contact != null)
+    {
+        <div class="alert alert-warning">
+            <p>Are you sure you want to delete <strong>@contact.Name</strong>?</p>
+            <button class="btn btn-danger btn-sm" @onclick="ConfirmDelete">Yes, Delete</button>
+            <button class="btn btn-secondary btn-sm" @onclick="CancelDelete">Cancel</button>
+        </div>
+    }
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Category</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var contact in contacts)
+        {
+            <tr>
+                <td>@contact.Name</td>
+                <td>@contact.Email</td>
+                <td>@contact.Phone</td>
+                <td>@contact.Category</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => RequestDelete(contact.Id)">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Contact> contacts = new();
+    private bool showForm = false;
+    private int? confirmDeleteId = null;
+
+    protected override void OnInitialized()
+    {
+        LoadContacts();
+    }
+
+    private void LoadContacts()
+    {
+        contacts = Repo.GetAll().ToList();
+    }
+
+    private void ToggleForm()
+    {
+        showForm = !showForm;
+    }
+
+    private void HandleContactAdded()
+    {
+        showForm = false;
+        LoadContacts();
+    }
+
+    private void RequestDelete(int id)
+    {
+        confirmDeleteId = id;
+    }
+
+    private void ConfirmDelete()
+    {
+        if (confirmDeleteId.HasValue)
+        {
+            Repo.Remove(confirmDeleteId.Value);
+            confirmDeleteId = null;
+            LoadContacts();
+        }
+    }
+
+    private void CancelDelete()
+    {
+        confirmDeleteId = null;
+    }
+}
